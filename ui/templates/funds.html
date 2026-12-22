@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Funds</h1>{{if can $ "supervisor"}}<a class="button" href="/funds/new">Add fund</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>For</th><th>Period</th><th class="num">Amount</th><th class="num">Requested</th><th class="num">Committed</th><th class="num">Spent</th><th class="num">Left</th><th>Used</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/funds/{{.ID}}">{{.Name}}</a>{{if .Closed}} {{badge "muted" "Closed"}}{{end}}</td><td>{{.ForText}}</td><td>{{date .From}} to {{date .To}}</td><td class="num">{{.Amount}}</td><td class="num">{{.Requested}}</td><td class="num">{{.Committed}}</td><td class="num">{{.Spent}}</td><td class="num">{{.Left}}</td><td>{{template "meter" .}}</td></tr>{{else}}<tr><td colspan="9" class="empty">No funds yet.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Left = amount − committed (approved plans) − spent (final cost of closed promotions). Requested plans do not reduce it.</p>
+{{end}}

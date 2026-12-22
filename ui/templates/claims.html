@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Claims</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/claims/new">Register a claim</a>{{end}}</div></div>
+<form class="filters" method="get" action="/claims">{{input .D.F "q" "Claim or document" "search"}}{{choose .D.F "status" "State" (index .D.Lists "states")}}{{choose .D.F "customer" "Customer" (index .D.Lists "customers")}}<button type="submit">Show</button><a class="button ghost" href="/claims">Clear</a></form>
+{{template "claimtable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

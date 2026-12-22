@@ -1,0 +1,7 @@
+{{define "content"}}{{$f := .D}}
+<div class="page-head"><h1>{{$f.Name}}{{if $f.Closed}} {{badge "muted" "Closed"}}{{end}}</h1>{{if can $ "supervisor"}}<a class="button" href="/funds/{{$f.ID}}/edit">Edit</a>{{end}}</div>
+<p>{{$f.ForText}}, promotions that start from {{date $f.From}} to {{date $f.To}}. {{template "meter" $f}}</p>
+<div class="stats"><div class="stat"><strong>{{$f.Amount}}</strong><span>amount</span></div><div class="stat"><strong>{{$f.Requested}}</strong><span>requested, not approved</span></div><div class="stat"><strong>{{$f.Committed}}</strong><span>committed to approved plans</span></div><div class="stat"><strong>{{$f.Spent}}</strong><span>spent on closed promotions</span></div><div class="stat"><strong>{{$f.Left}}</strong><span>left</span></div></div>
+{{template "promotiontable" $f.Promotions}}
+{{template "history" $f.History}}
+{{end}}

@@ -1,0 +1,6 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}{{choose .D.F "customer_id" "Customer (empty: every customer)" (index .D.Lists "customers")}}{{input .D.F "from" "For promotions that start from" "date" "required"}}{{input .D.F "to" "to" "date" "required"}}{{input .D.F "amount" "Amount" "number" "required" "min=0.01" "step=0.01"}}</div>
+{{checkbox .D.F "closed" "Closed for new plans"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}

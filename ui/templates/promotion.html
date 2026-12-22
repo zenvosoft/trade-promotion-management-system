@@ -1,0 +1,72 @@
+{{define "content"}}{{$p := .D}}{{$draft := eq $p.Status "draft"}}{{$plan := $p.Plan}}{{$o := $p.Outcome}}{{$writer := can $ "operator"}}{{$boss := can $ "supervisor"}}
+<div class="page-head"><h1>{{$p.Number}} {{$p.Name}} {{badge $p.StatusKind $p.StatusText}}</h1><div class="actions">{{if and $draft $writer}}<a class="button" href="/promotions/{{$p.ID}}/edit">Edit</a>{{end}}{{if and $writer (eq $p.Status "approved") $p.Started}}<a class="button ghost" href="/claims/new?promotion={{$p.ID}}&customer={{$p.CustomerID}}">Register a claim</a>{{end}}<button class="ghost" type="button" data-print>Print</button></div></div>
+{{if $p.ReturnNote}}<p class="flash notice">{{if eq $p.Status "cancelled"}}Cancelled{{else}}Sent back{{end}}: {{$p.ReturnNote}}</p>{{end}}
+<section class="card"><dl class="facts">
+  <dt>Customer</dt><dd>{{$p.Customer.Label}}</dd>
+  <dt>Dates</dt><dd>{{date $p.From}} to {{date $p.To}}, {{$p.Days}} days</dd>
+  <dt>Mechanic</dt><dd>{{$p.Mechanic}}, discount: {{$p.FundingText}}</dd>
+  <dt>Fund</dt><dd><a href="/funds/{{$p.FundID}}">{{$p.Fund.Name}}</a>, {{$p.FundRow.Left}} left</dd>
+  {{if $p.Goal}}<dt>Goal</dt><dd>{{$p.Goal}}</dd>{{end}}
+  {{if $p.Reason}}<dt>Reason</dt><dd>{{$p.Reason}}</dd>{{end}}
+  {{if $p.ApprovedBy}}<dt>Approved by</dt><dd>{{$p.ApprovedBy}}, submitted by {{$p.SubmittedBy}}</dd>{{end}}
+  {{if $p.Lesson}}<dt>What we learned</dt><dd>{{$p.Lesson}}</dd>{{end}}
+</dl></section>
+{{if $o.HasData}}
+<h2>Result{{if not $o.Final}} so far{{end}}</h2>
+{{if not $o.Complete}}<p class="flash">Not all sales weeks of the promotion are reported yet. The numbers below only cover the reported weeks, while the fee counts in full.</p>{{else if not $o.Final}}<p class="flash">The weeks after the promotion are not reported yet. The dip can still change the result.</p>{{end}}
+<div class="stats">
+  <div class="stat{{if lt $o.ROI 0.0}} bad{{else}} good{{end}}"><strong>{{pct $o.ROI}}</strong><span>return, planned {{pct $plan.ROI}}</span></div>
+  <div class="stat"><strong>{{$o.Profit}}</strong><span>profit</span></div>
+  <div class="stat"><strong>{{pct $o.Lift}}</strong><span>more units than normal</span></div>
+  <div class="stat"><strong>{{pct $o.Accuracy}}</strong><span>of the planned units</span></div>
+  <div class="stat"><strong>{{$o.Cost}}</strong><span>cost{{if eq $p.Status "closed"}}, final{{end}}, planned {{$plan.Cost}}</span></div>
+</div>
+<div class="table-wrap"><table class="wide"><thead><tr><th>Product</th><th class="num">Normal week</th><th class="num">Weeks reported</th><th class="num">Units sold</th><th class="num">Normal units</th><th class="num">Uplift</th><th class="num">Expected</th><th class="num">Dip after</th><th class="num">Discount</th><th class="num">Extra margin</th></tr></thead>
+<tbody>{{range $o.Lines}}<tr><td>{{.Product.Label}}</td><td class="num">{{num .Normal}}{{if not .Measured}}<br><span class="hint">from the plan</span>{{end}}</td><td class="num">{{.Have}} of {{.Need}}</td><td class="num">{{num .Units}}</td><td class="num">{{num .Base}}</td><td class="num">{{pct .Lift}}</td><td class="num">{{pct .Uplift}}</td><td class="num">{{num .Dip}}<br><span class="hint">{{.DipHave}} of {{.DipNeed}} weeks</span></td><td class="num">{{.Cost}}</td><td class="num">{{.Earned}}</td></tr>{{end}}
+{{range $o.Stolen}}<tr><td>{{.Product.Label}}<br><span class="hint">not promoted, sold less</span></td><td></td><td></td><td></td><td></td><td class="num">{{num .Units}} units</td><td></td><td></td><td></td><td class="num">{{.Margin}}</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Profit = margin of extra units and dip + margin lost on other products of the brand − cost. Return = profit ÷ cost × 100. The normal week is the average of the last {{$p.Rules.BaseWeeks}} weeks before the start without another promotion.</p>
+{{end}}
+<h2>Plan</h2>
+<div class="stats">
+  <div class="stat{{if lt $plan.ROI $p.Rules.TargetROI}} warn{{else}} good{{end}}"><strong>{{pct $plan.ROI}}</strong><span>expected return</span></div>
+  <div class="stat"><strong>{{$plan.Cost}}</strong><span>cost, of it {{$plan.Fixed}} fee</span></div>
+  <div class="stat"><strong>{{$plan.Given}}</strong><span>discount on units that sell anyway</span></div>
+  <div class="stat"><strong>{{$plan.Earned}}</strong><span>margin of the extra units</span></div>
+  <div class="stat{{if not $plan.Possible}} bad{{end}}"><strong>{{if not $plan.Lines}}–{{else if $plan.Possible}}{{pct $plan.BreakEven}}{{else}}never{{end}}</strong><span>uplift needed to break even</span></div>
+</div>
+<div class="table-wrap"><table class="wide"><thead><tr><th>Product</th><th class="num">Price</th><th class="num">Unit margin</th><th class="num">Discount</th><th class="num">Normal week</th><th class="num">Uplift</th><th class="num">Normal units</th><th class="num">Extra units</th><th class="num">Discount cost</th><th class="num">Extra margin</th>{{if and $draft $writer}}<th class="no-print"></th>{{end}}</tr></thead>
+<tbody>{{range $plan.Lines}}<tr><td>{{.Product.Label}}</td><td class="num">{{.Price}}</td><td class="num">{{.Margin}}</td><td class="num">{{.Off}}<br><span class="hint">{{pct .OffPercent}}</span></td><td class="num">{{num .Baseline}}{{if .Typed}}<br><span class="hint">typed</span>{{end}}</td><td class="num">{{pct .Uplift}}</td><td class="num">{{num .Base}}</td><td class="num">{{num .Extra}}</td><td class="num">{{.Cost}}</td><td class="num">{{.Earned}}</td>{{if and $draft $writer}}<td class="no-print"><form method="post" action="/promotions/{{$p.ID}}/lines/{{.ID}}/delete">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="11" class="empty">No products yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Cost = (normal + extra units) × discount + fee. Expected return = (extra margin − cost) ÷ cost × 100. Break-even is the uplift, the same for every product, at which extra margin and cost are equal.</p>
+{{if and $draft $writer}}
+<section class="card no-print"><h2>Add or change a product</h2>
+{{if $p.Products}}<form class="form-grid" method="post" action="/promotions/{{$p.ID}}/lines">{{csrf $}}
+<div class="field"><label for="l-product">Product</label><select id="l-product" name="product_id" required><option value="">Choose…</option>{{range $p.Products}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="l-off">Discount per unit</label><input id="l-off" type="number" name="off" min="0" step="0.01"></div>
+<div class="field"><label for="l-up">Expected uplift in percent</label><input id="l-up" type="number" name="uplift" min="0" max="5000" step="0.1" required></div>
+<div class="field"><label for="l-base">Normal units per week (empty: calculate)</label><input id="l-base" type="number" name="baseline" min="0" step="0.1"></div>
+<div class="field end"><button type="submit">Save product</button></div></form>
+<p class="hint">A product that is already in the plan is replaced.</p>{{else}}<p>Add a <a href="/products/new">product</a> first.</p>{{end}}
+{{range $p.Help}}<h3>{{.Product.Label}}</h3>
+<p>{{if .Baseline.OK}}Normal week {{num .Baseline.Units}} units, from {{.Baseline.Weeks}} weeks{{else}}Not enough sales weeks for a baseline, only {{.Baseline.Weeks}} usable{{end}}{{if .Baseline.Skipped}}, {{.Baseline.Skipped}} left out because of other promotions{{end}}{{if .Baseline.Missing}}, {{.Baseline.Missing}} without figures{{end}}.
+{{range .Past}}<br>Last time: <a href="/promotions/{{.Promotion.ID}}">{{.Promotion.Number}}</a>, {{pct .Off}} off, uplift {{pct .Lift}}, expected {{pct .Expected}}.{{end}}</p>{{end}}</section>
+<section class="card no-print"><h2>Send for approval</h2>
+{{range $p.Warnings}}<p class="flash notice">{{.}}</p>{{end}}
+<form class="inline" method="post" action="/promotions/{{$p.ID}}/submit">{{csrf $}}<div class="field grow"><label for="s-reason">Reason{{if $p.Warnings}}, needed because of the points above{{end}}</label><input id="s-reason" name="reason" maxlength="500" value="{{$p.Reason}}"></div><button type="submit">Submit</button></form></section>
+{{end}}
+{{if and $boss (eq $p.Status "submitted")}}<section class="card no-print"><h2>Decide</h2>
+{{range $p.Warnings}}<p class="flash notice">{{.}}</p>{{end}}
+<form method="post" action="/promotions/{{$p.ID}}/approve">{{csrf $}}<button type="submit">Approve {{$plan.Cost}}</button></form></section>{{end}}
+{{if and $boss (or (eq $p.Status "submitted") (eq $p.StatusText "Approved"))}}<section class="card no-print"><h2>Send back</h2><form class="inline" method="post" action="/promotions/{{$p.ID}}/return">{{csrf $}}<div class="field grow"><label for="r-note">What has to change</label><input id="r-note" name="note" maxlength="500" required></div><button class="ghost" type="submit">Send back</button></form></section>{{end}}
+{{if and $boss (eq $p.StatusText "Running")}}<section class="card no-print"><h2>End early</h2><form class="inline" method="post" action="/promotions/{{$p.ID}}/end">{{csrf $}}<div class="field"><label for="e-last">New last day</label><input id="e-last" type="date" name="last" value="{{$p.Today}}" required></div><div class="field grow"><label for="e-why">Reason</label><input id="e-why" name="reason" maxlength="500" required></div><button class="ghost" type="submit">Change the last day</button></form></section>{{end}}
+{{if or $p.Claims (eq $p.Status "approved") (eq $p.Status "closed")}}<h2>Claims, {{$p.Settled}} settled</h2>{{template "claimtable" $p.Claims}}{{end}}
+{{if and $boss (eq $p.StatusText "To evaluate")}}<section class="card no-print"><h2>Close</h2>
+{{if $p.Waiting}}<p class="flash notice">{{$p.Waiting}} claims still need a decision.</p>{{end}}
+<form class="inline" method="post" action="/promotions/{{$p.ID}}/close" data-confirm="Close this promotion? No further claims can be settled.">{{csrf $}}<div class="field grow"><label for="c-lesson">What did we learn?{{if not $o.Final}} (needed, because sales figures are missing){{end}}</label><input id="c-lesson" name="lesson" maxlength="500"></div><button type="submit">Close</button></form>
+<p class="hint">The final cost is {{if eq $p.Funding "claim"}}the sum of the settled claims{{else}}the discount on the sold units plus the settled claims{{end}}. The rest goes back to the fund.</p></section>{{end}}
+{{if $writer}}<div class="grid two no-print">
+<section class="card"><h2>Use again</h2><form class="inline" method="post" action="/promotions/{{$p.ID}}/copy">{{csrf $}}<div class="field"><label for="n-from">First day</label><input id="n-from" type="date" name="from" value="{{$p.CopyFrom}}" required></div><button class="ghost" type="submit">Copy as a new draft</button></form></section>
+{{if or $draft (eq $p.Status "submitted") (eq $p.StatusText "Approved")}}<section class="card"><h2>Cancel</h2><form class="inline" method="post" action="/promotions/{{$p.ID}}/cancel" data-confirm="Cancel this promotion?">{{csrf $}}<div class="field grow"><label for="x-why">Reason</label><input id="x-why" name="reason" maxlength="500" required></div><button class="danger" type="submit">Cancel promotion</button></form></section>{{end}}
+</div>{{end}}
+{{template "history" $p.History}}
+{{end}}

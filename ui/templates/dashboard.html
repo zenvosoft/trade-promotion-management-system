@@ -1,0 +1,19 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/promotions/new">Plan a promotion</a><a class="button ghost" href="/claims/new">Register a claim</a>{{end}}</div></div>
+{{if $d.Empty}}<section class="card"><h2>Start here</h2><ol><li>Check the <a href="/settings">settings</a>.</li><li>Add <a href="/products">products</a> with price and cost, and <a href="/customers">customers</a>.</li><li>Create a <a href="/funds">fund</a> for the year.</li><li>Import the <a href="/sales">weekly sales</a> of the last months. The baselines come from them.</li></ol></section>{{end}}
+<div class="stats">
+  <div class="stat{{if $d.Approve}} warn{{end}}"><strong>{{len $d.Approve}}</strong><span>wait for approval</span></div>
+  <div class="stat good"><strong>{{len $d.Running}}</strong><span>running now</span></div>
+  <div class="stat{{if $d.Evaluate}} warn{{end}}"><strong>{{len $d.Evaluate}}</strong><span>over, to evaluate and close</span></div>
+  <div class="stat{{if $d.Claims}} bad{{end}}"><strong>{{len $d.Claims}}</strong><span>claims without a decision, {{$d.Claimed}}</span></div>
+  <div class="stat"><strong>{{$d.Open}}</strong><span>may still be claimed</span></div>
+  {{if $d.Year.Count}}<div class="stat{{if lt $d.Year.ROI 0.0}} bad{{else}} good{{end}}"><strong>{{pct $d.Year.ROI}}</strong><span>return of the last 12 months, {{$d.Year.Paid}} of {{$d.Year.Count}} promotions paid back</span></div>{{end}}
+</div>
+{{if $d.Late}}<p class="flash">No sales figures for the last two weeks: {{range $i, $x := $d.Late}}{{if $i}}, {{end}}{{$x.Customer.Name}}{{end}}. <a href="/sales">Import them</a>, or promotions there cannot be measured.</p>{{end}}
+{{if $d.Funds}}<section class="card"><h2>Funds</h2><div class="table-wrap plain"><table><thead><tr><th>Fund</th><th>For</th><th class="num">Amount</th><th class="num">Left</th><th>Used</th></tr></thead><tbody>{{range $d.Funds}}<tr><td><a href="/funds/{{.ID}}">{{.Name}}</a></td><td>{{.ForText}}</td><td class="num">{{.Amount}}</td><td class="num">{{.Left}}</td><td>{{template "meter" .}}</td></tr>{{end}}</tbody></table></div></section>{{end}}
+{{if $d.Approve}}<h2>Waiting for approval</h2>{{template "promotiontable" $d.Approve}}{{end}}
+{{if $d.Evaluate}}<h2>Over, to evaluate</h2>{{template "promotiontable" $d.Evaluate}}{{end}}
+<h2>Running</h2>{{template "promotiontable" $d.Running}}
+{{if $d.Next}}<h2>Starting within four weeks</h2>{{template "promotiontable" $d.Next}}{{end}}
+{{if $d.Claims}}<h2>Claims without a decision</h2>{{template "claimtable" $d.Claims}}{{end}}
+{{end}}

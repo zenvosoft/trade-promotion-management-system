@@ -1,0 +1,20 @@
+{{define "content"}}{{$c := .D}}
+<div class="page-head"><h1>{{$c.Number}} {{badge $c.StatusKind $c.StatusText}}</h1></div>
+<section class="card"><dl class="facts">
+  <dt>Customer</dt><dd>{{$c.Customer.Label}}</dd><dt>Document</dt><dd>{{$c.Ref}}, {{date $c.Date}}</dd>
+  <dt>Amount</dt><dd><strong>{{$c.Amount}}</strong>{{if $c.Deducted}}, already deducted by the customer{{end}}</dd>
+  <dt>Promotion</dt><dd>{{if $c.PromotionID}}<a href="/promotions/{{$c.PromotionID}}">{{$c.Promotion.Number}} {{$c.Promotion.Name}}</a>, {{date $c.Promotion.From}} to {{date $c.Promotion.To}}{{else}}not matched yet{{end}}</dd>
+  {{if $c.DecidedBy}}<dt>Decision</dt><dd>{{$c.StatusText}}{{if $c.Settled}} with {{$c.Settled}}{{end}} by {{$c.DecidedBy}}</dd>{{end}}
+  {{if $c.Note}}<dt>Note</dt><dd>{{$c.Note}}</dd>{{end}}
+</dl></section>
+{{if and $c.PromotionID $c.Waiting}}<section class="card"><h2>Check</h2>
+{{if not $c.Check.Complete}}<p class="flash notice">Not every sales week of the promotion is reported, so the allowed amount can still grow.</p>{{end}}
+<dl class="totals"><dt>Allowed by units sold and fee</dt><dd>{{$c.Check.Allowed}}</dd><dt>Already settled</dt><dd>− {{$c.Check.Settled}}</dd><dt>Still allowed</dt><dd>{{$c.Check.Room}}</dd><dt>This claim</dt><dd>{{$c.Amount}}</dd><dt>Tolerance</dt><dd>{{$c.Check.Tolerance}}</dd><dt><strong>Too much</strong></dt><dd><strong>{{$c.Over}}</strong></dd></dl>
+<p class="hint">Allowed = units sold in the promotion × discount + fee. When the discount is already on our invoices, only the fee can be claimed.</p></section>{{end}}
+{{if and $c.Waiting (can $ "operator")}}
+<section class="card"><h2>{{if $c.PromotionID}}Match with another promotion{{else}}Which promotion is it for?{{end}}</h2>
+{{if $c.Matches}}<form class="inline" method="post" action="/claims/{{$c.ID}}/match">{{csrf $}}<div class="field grow"><label for="m-promo">Promotion</label><select id="m-promo" name="promotion_id" required><option value="">Choose…</option>{{range $c.Matches}}<option value="{{.ID}}"{{if eq .ID $c.PromotionID}} selected{{end}}>{{.Number}} {{.Name}}, {{date .From}} to {{date .To}}</option>{{end}}</select></div><button type="submit">Match</button></form>{{else}}<p>This customer has no approved promotion that began before {{date $c.Date}}. Dispute or reject the claim.</p>{{end}}</section>
+{{if $c.PromotionID}}<section class="card"><h2>Settle</h2><form class="inline" method="post" action="/claims/{{$c.ID}}/settle">{{csrf $}}<div class="field"><label for="s-amount">Amount to accept</label><input id="s-amount" type="number" name="amount" min="0.01" step="0.01" value="{{$c.Amount}}" required></div><div class="field grow"><label for="s-note">Reason, if it differs</label><input id="s-note" name="note" maxlength="500"></div><button type="submit">Settle</button></form></section>{{end}}
+<section class="card"><h2>Do not accept</h2><form class="inline" method="post" action="/claims/{{$c.ID}}/dispute">{{csrf $}}<div class="field grow"><label for="d-note">Reason</label><input id="d-note" name="note" maxlength="500" required></div>{{if ne $c.Status "disputed"}}<button class="ghost" type="submit">Dispute</button>{{end}}{{if can $ "supervisor"}}<button class="danger" type="submit" formaction="/claims/{{$c.ID}}/reject">Reject</button>{{end}}</form></section>{{end}}
+{{template "history" $c.History}}
+{{end}}

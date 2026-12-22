@@ -1,0 +1,16 @@
+{{define "content"}}{{$d := .D}}
+<h1>Weekly sales</h1>
+<p>Units that shoppers bought at each customer. Baselines and results are worked out from them.</p>
+<form class="filters" method="get" action="/sales">{{choose $d.F "customer" "Customer" (index $d.Lists "customers") "required"}}{{choose $d.F "product" "Product" (index $d.Lists "products") "required"}}<button type="submit">Show</button></form>
+{{if $d.Shown}}<section class="card"><h2>Last 26 weeks</h2>
+<div class="weeks" role="img" aria-label="Units per week">{{if $d.Base.OK}}<div class="base" style="bottom:{{printf "%.1f" $d.BaseHeight}}%"></div>{{end}}{{range $d.Points}}<div class="week{{if .Promotion.ID}} promo{{end}}{{if not .Known}} none{{end}}" title="{{.Start.Format "2 Jan 2006"}}: {{if .Known}}{{num .Units}} units{{else}}no figure{{end}}{{if .Promotion.ID}}, {{.Promotion.Number}} {{.Promotion.Name}}{{end}}"><span style="height:{{printf "%.1f" ($d.Height .)}}%"></span></div>{{end}}</div>
+<p class="hint">Dark bars had a promotion. {{if $d.Base.OK}}The line is the normal week for a promotion that starts next week: {{num $d.Base.Units}} units, from {{$d.Base.Weeks}} of the last {{$d.Rules.BaseWeeks}} weeks.{{else}}Only {{$d.Base.Weeks}} of the last {{$d.Rules.BaseWeeks}} weeks can be used, {{$d.Rules.MinWeeks}} are needed for a baseline.{{end}}</p>
+<details><summary>Show the numbers</summary><div class="table-wrap"><table><thead><tr><th>Week from</th><th class="num">Units</th><th>Promotion</th></tr></thead><tbody>{{range $d.Points}}<tr><td>{{date .Start}}</td><td class="num">{{if .Known}}{{num .Units}}{{else}}–{{end}}</td><td>{{if .Promotion.ID}}<a href="/promotions/{{.Promotion.ID}}">{{.Promotion.Number}} {{.Promotion.Name}}</a>{{end}}</td></tr>{{end}}</tbody></table></div></details></section>{{end}}
+{{if can $ "operator"}}<section class="card"><h2>Import</h2><form method="post" action="/sales/import" enctype="multipart/form-data">{{csrf $}}{{formerror $d.Import}}
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,.txt,text/csv"></div>
+{{textarea $d.Import "text" "or paste the lines"}}
+<button type="submit">Import</button></form>
+<p class="hint">First line: <code>customer,product,week,units</code>. Then one line per customer, product and week, with the codes used here. The week is any day of it, such as 2026-03-30. A week that is already known is replaced. One wrong line stops the whole file.</p></section>{{end}}
+<h2>State of the figures</h2>
+<div class="table-wrap"><table><thead><tr><th>Customer</th><th class="num">Products</th><th class="num">Weeks</th><th>Latest week from</th></tr></thead><tbody>{{range $d.Coverage}}<tr><td>{{.Customer.Label}}</td><td class="num">{{.Products}}</td><td class="num">{{.Weeks}}</td><td>{{date .Latest}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No customers yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

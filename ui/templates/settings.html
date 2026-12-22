@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="card"><h1>Settings</h1><form method="post" action="/settings">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "base_weeks" "Weeks before the start used for the baseline" "number" "required" "min=1" "max=52"}}
+{{input .D.F "min_weeks" "Fewest usable weeks for a baseline" "number" "required" "min=1" "max=52"}}
+{{input .D.F "post_weeks" "Weeks watched after the end for a dip" "number" "min=0" "max=8"}}
+{{input .D.F "approval_limit" "Approval limit of the sales director (0 = none)" "number" "min=0" "step=0.01"}}
+{{input .D.F "tolerance" "Percent a claim may be above the allowed amount" "number" "min=0" "max=50" "step=0.1"}}
+{{input .D.F "target_roi" "Target return in percent; below it a plan needs a reason" "number" "min=-100" "max=1000" "step=0.1"}}
+</div><p class="hint">Changes to the weeks also change how old promotions are measured, but not the final cost of closed ones.</p><button type="submit">Save</button></form></section>
+{{end}}

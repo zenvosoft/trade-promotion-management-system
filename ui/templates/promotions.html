@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Promotions</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/promotions/new">Plan a promotion</a>{{end}}</div></div>
+<form class="filters" method="get" action="/promotions">{{input .D.F "q" "Number, name or mechanic" "search"}}{{choose .D.F "state" "State" (index .D.Lists "states")}}{{choose .D.F "customer" "Customer" (index .D.Lists "customers")}}<button type="submit">Show</button><a class="button ghost" href="/promotions">Clear</a></form>
+{{template "promotiontable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

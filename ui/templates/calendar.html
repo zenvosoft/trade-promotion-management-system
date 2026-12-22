@@ -1,0 +1,10 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Calendar</h1><div class="actions"><a class="button ghost" href="/calendar?start={{$d.Before}}&customer={{$d.Customer}}">Earlier</a><a class="button ghost" href="/calendar?customer={{$d.Customer}}">Now</a><a class="button ghost" href="/calendar?start={{$d.Behind}}&customer={{$d.Customer}}">Later</a></div></div>
+<form class="filters" method="get" action="/calendar">{{input $d.F "start" "From the week of" "date"}}{{choose $d.F "customer" "Customer" $d.Customers}}<button type="submit">Show</button></form>
+<div class="table-wrap"><div class="calendar">
+<div class="cal-row cal-head"><div class="cal-name">Customer</div><div class="cal-weeks">{{range $d.Weeks}}<span{{if .Equal $d.This}} class="this"{{end}}>{{.Format "2 Jan"}}</span>{{end}}</div></div>
+{{range $d.Rows}}<div class="cal-row"><div class="cal-name">{{.Customer.Name}}</div><div class="cal-weeks cal-bars">{{range .Bars}}<a class="cal-bar {{.StatusKind}}" style="grid-column:{{.Column}}/span {{.Span}}" href="/promotions/{{.ID}}" title="{{.Name}}, {{.Mechanic}}, {{date .From}} to {{date .To}}, {{.StatusText}}">{{.Name}}</a>{{end}}</div></div>
+{{else}}<p class="empty">No promotions in these weeks.</p>{{end}}
+</div></div>
+<p class="hint">Each column is a week and shows its Monday. {{badge "muted" "Draft or closed"}} {{badge "warn" "Needs action"}} {{badge "info" "Approved"}} {{badge "good" "Running"}}</p>
+{{end}}

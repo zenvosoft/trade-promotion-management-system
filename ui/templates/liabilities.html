@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Money still to come</h1><a class="button ghost" href="/liabilities/export.csv">Export CSV</a></div>
+<p>What customers can still claim for promotions that have begun and are not closed. Use the total as the accrual for your books.</p>
+<div class="table-wrap"><table><thead><tr><th>Promotion</th><th>Customer</th><th>Dates</th><th>State</th><th class="num">Expected claims</th><th class="num">Settled</th><th class="num">Open</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/promotions/{{.ID}}">{{.Number}}</a> {{.Name}}</td><td>{{.Customer.Name}}</td><td>{{date .From}} to {{date .To}}</td><td>{{badge .StatusKind .StatusText}}</td><td class="num">{{.Expected}}</td><td class="num">{{.Settled}}</td><td class="num">{{.Open}}</td></tr>{{else}}<tr><td colspan="7" class="empty">Nothing is open.</td></tr>{{end}}</tbody>
+<tfoot><tr><th colspan="4">Total</th><th class="num">{{.D.Expected}}</th><th class="num">{{.D.Settled}}</th><th class="num">{{.D.Open}}</th></tr></tfoot></table></div>
+<p class="hint">Expected claims = units sold × discount + fee when all weeks are reported. Until then the planned amount is used if it is higher. When the discount is on our invoices, only the fee is expected.</p>
+{{end}}

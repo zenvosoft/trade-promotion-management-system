@@ -1,0 +1,21 @@
+{{define "history"}}
+<section class="card no-print"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>
+{{end}}
+
+{{define "promotiontable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Number</th><th>Name</th><th>Customer</th><th>Dates</th><th class="num">Cost</th><th class="num">Planned return</th><th class="num">Measured uplift</th><th class="num">Measured return</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/promotions/{{.ID}}">{{.Number}}</a></td><td>{{.Name}}<br><span class="hint">{{.Mechanic}}</span></td><td>{{.Customer.Name}}</td><td>{{date .From}} to {{date .To}}</td><td class="num">{{.Plan.Cost}}</td><td class="num">{{pct .PlanROI}}</td>{{if .Outcome.HasData}}<td class="num">{{pct .Outcome.Lift}}</td><td class="num{{if lt .Outcome.ROI 0.0}} minus{{end}}">{{pct .Outcome.ROI}}{{if not .Outcome.Final}} <span class="hint">so far</span>{{end}}</td>{{else}}<td></td><td></td>{{end}}<td>{{badge .StatusKind .StatusText}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No promotions found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "claimtable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Claim</th><th>Document</th><th>Customer</th><th>Promotion</th><th>Date</th><th class="num">Amount</th><th class="num">Settled</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/claims/{{.ID}}">{{.Number}}</a></td><td>{{.Ref}}{{if .Deducted}} {{badge "info" "Deducted"}}{{end}}</td><td>{{.Customer.Name}}</td><td>{{if .PromotionID}}<a href="/promotions/{{.PromotionID}}">{{.Promotion.Number}}</a>{{end}}</td><td>{{date .Date}}</td><td class="num">{{.Amount}}</td><td class="num">{{.Settled}}</td><td>{{badge .StatusKind .StatusText}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No claims found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "meter"}}<span class="meter" title="{{pct .Used}} used"><span style="width:{{printf "%.1f" .Used}}%"></span></span>{{end}}

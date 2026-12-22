@@ -1,0 +1,17 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if and (index .D.Lists "customers") (index .D.Lists "funds")}}<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}
+{{choose .D.F "customer_id" "Customer" (index .D.Lists "customers") "required"}}
+{{choose .D.F "fund_id" "Fund that pays" (index .D.Lists "funds") "required"}}
+{{choose .D.F "mechanic" "Mechanic" (index .D.Lists "mechanics") "required"}}
+{{choose .D.F "funding" "How the discount is paid" (index .D.Lists "funding") "required"}}
+{{input .D.F "from" "First day in the store" "date" "required"}}
+{{input .D.F "to" "Last day in the store" "date" "required"}}
+{{input .D.F "fixed" "Fee for leaflet, display or listing" "number" "min=0" "step=0.01"}}
+</div>
+{{textarea .D.F "goal" "What should it achieve?" "maxlength=500"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>{{else}}<p>Add a <a href="/customers/new">customer</a> and a <a href="/funds/new">fund</a> first.</p>{{end}}</section>
+{{end}}

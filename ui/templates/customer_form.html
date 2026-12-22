@@ -1,0 +1,5 @@
+{{define "content"}}
+<section class="card narrow left"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code, as in the sales files" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}{{choose .D.F "owner" "Account manager" (index .D.Lists "owners")}}{{checkbox .D.F "active" "Active"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{end}}
